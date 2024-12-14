@@ -4,17 +4,14 @@ import type ColorModel from '@/features/color-picker/presentation/models/picker-
 import EventEmitter from 'siddsarkar-tiny-event-emitter'
 
 // Declare View Events
-const _VIEW_EVENTS = {
-  onColorPickerClick: 'onColorPickerClick',
-  onClearColorsClick: 'onClearColorsClick',
-  onUpdateColorMode: 'onUpdateColorMode'
-} as const
-
-// Declare Event Type
-type PickerViewEvents = keyof typeof _VIEW_EVENTS
+type _VIEW_EVENTS = {
+  onColorPickerClick: () => void
+  onClearColorsClick: () => void
+  onUpdateColorMode: (mode: ColorMode) => void
+}
 
 // View Class
-export default class PickerView extends EventEmitter<PickerViewEvents> {
+export default class PickerView extends EventEmitter<_VIEW_EVENTS> {
   constructor(
     private readonly model: ColorModel,
     private readonly colorsContainerEl: HTMLElement,
@@ -25,21 +22,28 @@ export default class PickerView extends EventEmitter<PickerViewEvents> {
     private readonly optionsEl: HTMLDivElement,
     private readonly colorModeSelectEl: HTMLSelectElement
   ) {
-    super(Object.values(_VIEW_EVENTS))
+    super()
 
-    this.addListeners()
+    this.init()
   }
 
-  addListeners(): void {
-    this.pickerBtnEl.addEventListener(
-      'click',
-      this.event.bind(this, 'onColorPickerClick')
-    )
+  init(): void {
+    // populate color mode select
+    this.colorModeSelectEl.innerHTML = ''
+    Object.values(ColorMode).forEach(mode => {
+      const option = document.createElement('option')
+      option.value = mode
+      option.textContent = mode
+      this.colorModeSelectEl.appendChild(option)
+    })
 
-    this.clearColorsBtnEl.addEventListener(
-      'click',
-      this.event.bind(this, 'onClearColorsClick')
-    )
+    this.pickerBtnEl.addEventListener('click', () => {
+      this.trigger('onColorPickerClick')
+    })
+
+    this.clearColorsBtnEl.addEventListener('click', () => {
+      this.trigger('onClearColorsClick')
+    })
 
     this.openOptionsEl.addEventListener(
       'click',
@@ -92,7 +96,7 @@ export default class PickerView extends EventEmitter<PickerViewEvents> {
 
   private handleColorModeChange(): void {
     const colorMode = this.colorModeSelectEl.value as ColorMode
-    this.event('onUpdateColorMode', colorMode)
+    this.trigger('onUpdateColorMode', colorMode)
   }
 
   private prependColor(color: Color): void {
@@ -110,6 +114,8 @@ export default class PickerView extends EventEmitter<PickerViewEvents> {
         return color.hsl
       case ColorMode.flutter:
         return color.flutterColor
+      case ColorMode.hsb:
+        return color.hsb
     }
   }
 

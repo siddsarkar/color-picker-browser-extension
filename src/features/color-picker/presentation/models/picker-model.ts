@@ -3,22 +3,19 @@ import type Color from '@/features/color-picker/domain/entities/color'
 import EventEmitter from 'siddsarkar-tiny-event-emitter'
 
 // Declare Model Events
-enum _MODEL_EVENTS {
-  colorsChange = 'colorsChange',
-  colorModeChange = 'colorModeChange',
-  pickerStatusChange = 'pickerStatusChange'
+type _MODEL_EVENTS = {
+  colorsChange: () => void
+  colorModeChange: () => void
+  pickerStatusChange: (isLoading: boolean) => void
 }
 
-// Declare Event Type
-type PickerModelEvents = keyof typeof _MODEL_EVENTS
-
 // Model Class
-export default class PickerModel extends EventEmitter<PickerModelEvents> {
+export default class PickerModel extends EventEmitter<_MODEL_EVENTS> {
   private _colors: Color[]
   private _colorMode: ColorMode
 
   constructor(colors: Color[] = [], colorMode: ColorMode = ColorMode.hex) {
-    super(Object.values(_MODEL_EVENTS) as PickerModelEvents[])
+    super()
 
     this._colors = colors
     this._colorMode = colorMode
@@ -30,7 +27,7 @@ export default class PickerModel extends EventEmitter<PickerModelEvents> {
 
   set colors(colors: Color[]) {
     this._colors = colors
-    this.event('colorsChange')
+    this.trigger('colorsChange')
   }
 
   get colorMode(): ColorMode {
@@ -39,15 +36,15 @@ export default class PickerModel extends EventEmitter<PickerModelEvents> {
 
   set colorMode(mode: ColorMode) {
     this._colorMode = mode
-    this.event('colorModeChange')
+    this.trigger('colorModeChange')
   }
 
   addColor(color: Color): void {
     this._colors.push(color)
-    this.event('colorsChange')
+    this.trigger('colorsChange')
   }
 
   setPickerStatus(isLoading: boolean): void {
-    this.event('pickerStatusChange', isLoading)
+    this.trigger('pickerStatusChange', isLoading)
   }
 }

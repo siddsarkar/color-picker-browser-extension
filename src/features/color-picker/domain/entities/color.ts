@@ -1,10 +1,19 @@
-import { colorIsDark, hexToHsl, hexToRgb } from '@/core/utils/color-utils'
+import {
+  colorIsDark,
+  hexToHsb,
+  hexToHsl,
+  hexToRgb
+} from '@/core/utils/color-utils'
 
 export default class Color {
   public hex: string
 
   constructor(hex: string) {
     this.hex = hex
+  }
+
+  get hsb(): string {
+    return hexToHsb(this.hex)
   }
 
   get rgb(): string {
