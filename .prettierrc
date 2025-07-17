@@ -10,5 +10,6 @@
   "arrowParens": "avoid",
   "trailingComma": "none",
   "htmlWhitespaceSensitivity": "css",
-  "plugins": ["prettier-plugin-tailwindcss"]
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "endOfLine": "auto"
 }

@@ -1,4 +1,5 @@
 import { ColorMode } from '@/core/enums/color-mode'
+import analytics from '@/core/library/analytics'
 import type Color from '@/features/color-picker/domain/entities/color'
 import type ColorModel from '@/features/color-picker/presentation/models/picker-model'
 import EventEmitter from 'siddsarkar-tiny-event-emitter'
@@ -179,6 +180,14 @@ export default class PickerView extends EventEmitter<_VIEW_EVENTS> {
       colorElementIcon.classList.add('fa-copy')
       colorElementIcon.classList.remove('fa-check')
     }, 1000)
+
+    // fire analytics event
+    analytics
+      .fireEvent('color_copied', {
+        color_mode: this.model.colorMode,
+        color_code: colorStr
+      })
+      .catch(analytics.onlyLogError)
   }
 
   private getEmptyColorEl(): HTMLElement {

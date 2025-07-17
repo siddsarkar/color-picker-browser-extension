@@ -1,4 +1,5 @@
 import { type ColorMode } from '@/core/enums/color-mode'
+import analytics from '@/core/library/analytics'
 import Color from '@/features/color-picker/domain/entities/color'
 import type ClearAllColorsUseCase from '@/features/color-picker/domain/usecases/clear-all-colors-usecase'
 import type GetAllColorsUseCase from '@/features/color-picker/domain/usecases/get-all-colors-usecase'
@@ -21,14 +22,38 @@ export default class PickerController {
     // LISTEN TO VIEW EVENTS
     this.view.on('onColorPickerClick', () => {
       this.pickColor().catch(console.error)
+
+      // fire analytics event
+      analytics
+        .fireEvent('color_picker_clicked', {
+          color_mode: this.model.colorMode,
+          colors_count: this.model.colors.length
+        })
+        .catch(analytics.onlyLogError)
     })
 
     this.view.on('onClearColorsClick', () => {
       this.clearColors().catch(console.error)
+
+      // fire analytics event
+      analytics
+        .fireEvent('clear_colors_clicked', {
+          color_mode: this.model.colorMode,
+          colors_count: this.model.colors.length
+        })
+        .catch(analytics.onlyLogError)
     })
 
     this.view.on('onUpdateColorMode', (mode: ColorMode) => {
       this.updateColorMode(mode).catch(console.error)
+
+      // fire analytics event
+      analytics
+        .fireEvent('color_mode_updated', {
+          color_mode: mode,
+          colors_count: this.model.colors.length
+        })
+        .catch(analytics.onlyLogError)
     })
   }
 
@@ -38,11 +63,26 @@ export default class PickerController {
 
     this.model.colorMode = colorMode
     this.model.colors = colors
+
+    // fire analytics event
+    analytics
+      .fireEvent('picker_initialized', {
+        color_mode: this.model.colorMode,
+        colors_count: this.model.colors.length
+      })
+      .catch(analytics.onlyLogError)
   }
 
   async clearColors(): Promise<void> {
     this.model.colors = []
     await this.clearAllColorsUseCase.execute()
+
+    // fire analytics event
+    analytics
+      .fireEvent('colors_cleared', {
+        color_mode: this.model.colorMode
+      })
+      .catch(analytics.onlyLogError)
   }
 
   async pickColor(): Promise<void> {
@@ -60,8 +100,21 @@ export default class PickerController {
 
       // save to storage
       await this.saveColorUseCase.execute(new Color(pickedColorCode))
+
+      // fire analytics event
+      analytics
+        .fireEvent('color_picked', {
+          color: pickedColorCode,
+          color_mode: this.model.colorMode
+        })
+        .catch(analytics.onlyLogError)
     } catch (error) {
       console.error('EyeDropper failed to open', error)
+      analytics
+        .fireErrorEvent(error as Error, {
+          message: 'EyeDropper failed to open'
+        })
+        .catch(analytics.onlyLogError)
     } finally {
       this.model.setPickerStatus(false)
     }
@@ -72,5 +125,13 @@ export default class PickerController {
 
     // save to storage
     await this.setColorModeUseCase.execute(mode)
+
+    // fire analytics event
+    analytics
+      .fireEvent('color_mode_set', {
+        color_mode: mode,
+        colors_count: this.model.colors.length
+      })
+      .catch(analytics.onlyLogError)
   }
 }

@@ -1,3 +1,4 @@
+import analytics from '@/core/library/analytics'
 import ChromeDataMapper from '@/features/color-picker/data/datasources/local/chrome/chrome-data-mapper'
 import ChromeStorage from '@/features/color-picker/data/datasources/local/chrome/chrome-storage'
 import ColorRepositoryImpl from '@/features/color-picker/data/repositories/color-repository-impl'
@@ -49,6 +50,11 @@ const controller = new PickerController(
 )
 
 controller.init().catch(console.error)
+
+// fire page load analytics event
+analytics
+  .firePageViewEvent('Side Panel', window.location.href)
+  .catch(analytics.onlyLogError)
 
 // export to global
 ;(window as any).model = model
