@@ -1,51 +1,75 @@
+import { type FolderData } from '@/features/color-picker/domain/entities/folder'
+
 export default class ChromeStorage {
   constructor(private readonly storage: chrome.storage.StorageArea) {}
 
-  private readonly colorStorageKey = 'colors'
+  private readonly foldersStorageKey = 'folders'
+  private readonly activeFolderIdKey = 'activeFolderId'
   private readonly colorModeStorageKey = 'colorMode'
+  private readonly legacyColorsKey = 'colors'
 
-  async getStoredColors(): Promise<string[]> {
-    let colors: string[] = []
+  async getFolders(): Promise<FolderData[]> {
     try {
       const result = await this.storage.get({
-        [this.colorStorageKey]: []
+        [this.foldersStorageKey]: null,
+        [this.legacyColorsKey]: null
       })
 
-      colors = result[this.colorStorageKey]
-    } catch (error) {
-      console.error('Error getting colors from storage', error)
-    }
+      if (result[this.foldersStorageKey] !== null) {
+        return result[this.foldersStorageKey] as FolderData[]
+      }
 
-    return colors
+      // Migrate from legacy flat color array
+      if (result[this.legacyColorsKey] !== null) {
+        const legacyColors = result[this.legacyColorsKey] as string[]
+        const defaultFolder: FolderData = {
+          id: 'default',
+          name: 'My Colors',
+          colors: legacyColors
+        }
+        await this.saveFolders([defaultFolder])
+        await this.storage.remove(this.legacyColorsKey)
+        return [defaultFolder]
+      }
+
+      const defaultFolder: FolderData = {
+        id: 'default',
+        name: 'My Colors',
+        colors: []
+      }
+      await this.saveFolders([defaultFolder])
+      return [defaultFolder]
+    } catch (error) {
+      console.error('Error getting folders from storage', error)
+      return [{ id: 'default', name: 'My Colors', colors: [] }]
+    }
   }
 
-  async saveColor(color: string): Promise<void> {
+  async saveFolders(folders: FolderData[]): Promise<void> {
     try {
-      const colors = await this.getStoredColors()
-      colors.push(color)
-
-      await this.storage.set({ [this.colorStorageKey]: colors })
+      await this.storage.set({ [this.foldersStorageKey]: folders })
     } catch (error) {
-      console.error('Error saving color to storage', error)
+      console.error('Error saving folders to storage', error)
     }
   }
 
-  async clearColors(): Promise<void> {
+  async getActiveFolderId(): Promise<string> {
     try {
-      await this.storage.remove(this.colorStorageKey)
+      const result = await this.storage.get({
+        [this.activeFolderIdKey]: 'default'
+      })
+      return result[this.activeFolderIdKey] as string
     } catch (error) {
-      console.error('Error clearing colors from storage', error)
+      console.error('Error getting active folder id', error)
+      return 'default'
     }
   }
 
-  async removeColor(color: string): Promise<void> {
+  async setActiveFolderId(id: string): Promise<void> {
     try {
-      const colors = await this.getStoredColors()
-      const updatedColors = colors.filter(c => c !== color)
-
-      await this.storage.set({ [this.colorStorageKey]: updatedColors })
+      await this.storage.set({ [this.activeFolderIdKey]: id })
     } catch (error) {
-      console.error('Error removing color from storage', error)
+      console.error('Error setting active folder id', error)
     }
   }
 

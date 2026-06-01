@@ -4,9 +4,9 @@
 
 @layer base {
   :root {
-    --scroll-thumb-color: #c1c1c1;
-    --scroll-track-color: #f1f1f1;
-    --scroll-thumb-hover-color: #a1a1a1;
+    --scroll-thumb-color: #d1d5db;
+    --scroll-track-color: transparent;
+    --scroll-thumb-hover-color: #9ca3af;
 
     font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
     font-synthesis: none;
@@ -20,49 +20,20 @@
     height: 100%;
   }
 
-  @media screen and (prefers-color-scheme: dark) {
-    :root {
-      --scroll-thumb-color: #686868;
-      --scroll-track-color: #424242;
-      --scroll-thumb-hover-color: #585858;
-    }
-  }
-
-  ul {
-    display: flex;
-    flex-direction: column;
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  ul > li {
-    padding: 0.5em 0;
-    display: flex;
-    justify-content: space-between;
-  }
-
-  ul > li > label {
-    flex: 1;
-    cursor: pointer;
-  }
-
-  label > small {
-    display: block;
-    font-size: 0.75em;
-    letter-spacing: 0.02em;
-    color: gray;
+  .dark {
+    --scroll-thumb-color: #4b5563;
+    --scroll-track-color: transparent;
+    --scroll-thumb-hover-color: #6b7280;
   }
 
   ::-webkit-scrollbar {
-    width: 0px;
-    height: 12px;
+    width: 4px;
+    height: 4px;
   }
 
   ::-webkit-scrollbar-thumb {
     background-color: var(--scroll-thumb-color);
-    /* border-radius: 8px; */
+    border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -75,76 +46,326 @@
 }
 
 @layer components {
-  .btn-primary {
-    @apply mr-2 w-[184px] rounded-lg bg-blue-500 px-6 py-3 text-white dark:bg-blue-600 md:mr-3 md:px-9 md:py-4;
-  }
-  .btn-text {
-    @apply mt-3 hover:text-red-500 dark:text-gray-300 dark:hover:text-red-400 md:ml-auto md:mt-0;
-  }
-
-  .bg-multicolor-gradient {
-    background-image: linear-gradient(
-      90deg,
-      red,
-      #ff0 16%,
-      #0f0 33%,
-      #0ff 49%,
-      #00f 65%,
-      #f0f 81%,
-      red
-    );
+  /* Pick Color Button */
+  .pick-btn {
+    @apply flex flex-1 items-center justify-center gap-2 rounded-full
+           bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white
+           shadow-md shadow-indigo-500/25
+           transition-all duration-200 ease-out
+           hover:bg-indigo-600 hover:shadow-lg hover:shadow-indigo-500/30
+           active:scale-[0.98]
+           dark:bg-indigo-600 dark:shadow-indigo-600/20
+           dark:hover:bg-indigo-700;
   }
 
-  .gradient-clothoid {
-    background-image: linear-gradient(
-      360deg,
-      rgba(40, 40, 40, 1) 0%,
-      rgba(40, 40, 40, 0.3) 50%,
-      rgba(40, 40, 40, 0.15) 65%,
-      rgba(40, 40, 40, 0.075) 75.5%,
-      rgba(40, 40, 40, 0.037) 82.85%,
-      rgba(40, 40, 40, 0.019) 88%,
-      rgba(40, 40, 40, 0) 100%
-    );
+  /* Icon Buttons */
+  .icon-btn {
+    @apply flex h-10 w-10 items-center justify-center rounded-full
+           text-gray-500 transition-all duration-150
+           hover:bg-gray-200/80 hover:text-gray-700
+           dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-200;
   }
 
-  .gradient-clothoid-light {
-    background-image: linear-gradient(
-      360deg,
-      rgba(255, 255, 255, 1) 0%,
-      rgba(255, 255, 255, 0.3) 50%,
-      rgba(255, 255, 255, 0.15) 65%,
-      rgba(255, 255, 255, 0.075) 75.5%,
-      rgba(255, 255, 255, 0.037) 82.85%,
-      rgba(255, 255, 255, 0.019) 88%,
-      rgba(255, 255, 255, 0) 100%
-    );
+  .icon-btn.selected {
+    @apply bg-indigo-100 text-indigo-600
+           dark:bg-indigo-500/20 dark:text-indigo-400;
+  }
+
+  .icon-btn-sm {
+    @apply flex h-7 w-7 items-center justify-center rounded-lg
+           text-[11px] text-gray-400 transition-all duration-150
+           hover:bg-gray-200/80 hover:text-gray-600
+           dark:text-gray-500 dark:hover:bg-white/10 dark:hover:text-gray-300;
+  }
+
+  .icon-btn-danger {
+    @apply hover:bg-red-50 hover:text-red-500
+           dark:hover:bg-red-500/10 dark:hover:text-red-400;
+  }
+
+  /* Options Panel */
+  .options-panel {
+    @apply mb-2 rounded-xl border border-gray-200 bg-white p-4
+           shadow-sm transition-all duration-200
+           dark:border-gray-700 dark:bg-gray-800;
+  }
+
+  .mode-select {
+    @apply rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5
+           text-sm text-gray-700 outline-none
+           transition-colors duration-150
+           focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100
+           dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300
+           dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20;
+  }
+
+  /* Folder Bar */
+  .folder-bar {
+    @apply flex items-center gap-1 border-b border-gray-200/80 px-4 pb-1
+            dark:border-gray-700/80;
+  }
+
+  .folder-tabs {
+    @apply flex flex-1 flex-wrap gap-1.5 py-1;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  /* .folder-tabs {
+    @apply flex flex-1 gap-1.5 overflow-x-auto py-1;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  } */
+
+  .folder-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .folder-tab {
+    @apply flex shrink-0 items-center gap-1.5 rounded-full
+           px-3 py-1.5 text-xs font-medium
+           text-gray-500 transition-all duration-150
+           hover:bg-gray-200/80 hover:text-gray-700
+           dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-200;
+  }
+
+  .folder-tab.active {
+    @apply bg-indigo-500 text-white shadow-sm shadow-indigo-500/25
+           hover:bg-indigo-600 hover:text-white
+           dark:bg-indigo-600 dark:hover:bg-indigo-700 dark:hover:text-white;
+  }
+
+  .folder-tab.drag-over {
+    @apply ring-2 ring-indigo-400 ring-offset-1
+           dark:ring-indigo-500 dark:ring-offset-gray-900;
+  }
+
+  .folder-tab-count {
+    @apply inline-flex h-4 min-w-[16px] items-center justify-center
+           rounded-full bg-black/10 px-1 text-[10px] leading-none dark:bg-white/10;
+  }
+
+  .folder-tab.active .folder-tab-count {
+    @apply bg-white/20;
+  }
+
+  .add-folder-btn {
+    @apply flex h-7 w-7 shrink-0 items-center justify-center
+           rounded-full text-xs text-gray-400
+           transition-all duration-150
+           hover:bg-indigo-100 hover:text-indigo-600
+           dark:text-gray-500 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-400;
+  }
+
+  /* Colors Container */
+  .colors-container {
+    @apply flex-1 overflow-y-auto px-4 py-2;
+  }
+
+  .colors-grid {
+    @apply grid grid-cols-3 gap-2;
+  }
+
+  /* Color Card */
+  .color-card {
+    @apply relative flex aspect-square cursor-grab flex-col justify-between
+           overflow-hidden rounded-xl border border-black/5
+           shadow-sm transition-all duration-200
+           hover:-translate-y-0.5 hover:shadow-md
+           dark:border-white/5;
+  }
+
+  .color-card.dragging {
+    @apply scale-95 opacity-50 shadow-none;
+  }
+
+  .color-card.drag-target {
+    @apply ring-2 ring-indigo-400
+           dark:ring-indigo-500;
+  }
+
+  .color-card-actions {
+    @apply flex justify-end gap-1 p-1.5 opacity-0 transition-opacity duration-150;
+  }
+
+  .color-card:hover .color-card-actions {
+    @apply opacity-100;
+  }
+
+  .color-card-action {
+    @apply flex h-6 w-6 items-center justify-center rounded-md text-[11px]
+           transition-colors duration-100;
+  }
+
+  .color-card-label {
+    @apply px-2 py-1.5 text-[10px] font-medium leading-tight tracking-wide;
+  }
+
+  /* Empty State */
+  .empty-state {
+    @apply flex flex-1 flex-col items-center justify-center gap-3 py-12;
+  }
+
+  .empty-state-icon {
+    @apply flex h-14 w-14 items-center justify-center rounded-2xl
+           bg-gray-100 text-xl text-gray-300
+           dark:bg-gray-800 dark:text-gray-600;
+  }
+
+  .empty-state-text {
+    @apply text-center text-sm text-gray-400 dark:text-gray-500;
+  }
+
+  /* Context Menu */
+  .context-menu {
+    @apply fixed z-50 min-w-[180px] overflow-hidden rounded-xl
+           border border-gray-200 bg-white py-1.5
+           shadow-xl shadow-black/10
+           dark:border-gray-600 dark:bg-gray-800 dark:shadow-black/30;
+  }
+
+  .ctx-item {
+    @apply flex w-full items-center gap-2 px-3 py-1 text-left
+           text-sm text-gray-700 transition-colors duration-100
+           hover:bg-gray-100
+           dark:text-gray-300 dark:hover:bg-gray-700;
+  }
+
+  .ctx-danger {
+    @apply text-red-500 hover:bg-red-50
+           dark:text-red-400 dark:hover:bg-red-500/10;
+  }
+
+  .ctx-folder-list {
+    @apply border-b border-t border-gray-100 py-1
+           dark:border-gray-700;
+  }
+
+  .ctx-folder-item {
+    @apply flex w-full items-center gap-2 px-3 py-1.5 pl-9 text-left
+           text-sm text-gray-600 transition-colors duration-100
+           hover:bg-gray-100
+           dark:text-gray-400 dark:hover:bg-gray-700;
+  }
+
+  /* Overlay Dialog */
+  .dialog-overlay {
+    @apply fixed inset-0 z-[100] flex items-center justify-center
+           bg-black/0 backdrop-blur-0
+           transition-all duration-200 ease-out;
+  }
+
+  .dialog-overlay.dialog-visible {
+    @apply bg-black/40 backdrop-blur-sm;
+  }
+
+  .dialog-overlay .dialog-card {
+    @apply w-[calc(100%-2rem)] max-w-sm translate-y-2
+           scale-[0.97] rounded-2xl border border-gray-200
+           bg-white p-5
+           opacity-0 shadow-2xl shadow-black/10
+           transition-all duration-200 ease-out
+           dark:border-gray-700 dark:bg-gray-800 dark:shadow-black/40;
+  }
+
+  .dialog-overlay.dialog-visible .dialog-card {
+    @apply translate-y-0 scale-100 opacity-100;
+  }
+
+  .dialog-title {
+    @apply mb-3 text-base font-semibold text-gray-800
+           dark:text-gray-100;
+  }
+
+  .dialog-message {
+    @apply mb-4 text-sm leading-relaxed text-gray-500
+           dark:text-gray-400;
+  }
+
+  .dialog-label {
+    @apply mb-1.5 block text-xs font-medium text-gray-500
+           dark:text-gray-400;
+  }
+
+  .dialog-input {
+    @apply mb-4 w-full rounded-xl border border-gray-200
+           bg-gray-50 px-3.5 py-2.5 text-sm text-gray-800
+           outline-none transition-all duration-150
+           placeholder:text-gray-400
+           focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100
+           dark:border-gray-600 dark:bg-gray-700/80 dark:text-gray-200
+           dark:placeholder:text-gray-500
+           dark:focus:border-indigo-500 dark:focus:ring-indigo-500/20;
+  }
+
+  .dialog-actions {
+    @apply flex items-center justify-end gap-2;
+  }
+
+  .dialog-btn {
+    @apply rounded-xl px-4 py-2 text-sm font-medium
+           transition-all duration-150
+           focus:outline-none focus:ring-2 focus:ring-offset-1;
+  }
+
+  .dialog-btn-cancel {
+    @apply text-gray-600 hover:bg-gray-100
+           focus:ring-gray-300
+           dark:text-gray-400 dark:hover:bg-gray-700
+           dark:focus:ring-gray-600 dark:focus:ring-offset-gray-800;
+  }
+
+  .dialog-btn-confirm {
+    @apply bg-indigo-500 text-white shadow-sm shadow-indigo-500/25
+           hover:bg-indigo-600
+           focus:ring-indigo-400
+           dark:bg-indigo-600 dark:hover:bg-indigo-700
+           dark:focus:ring-indigo-500 dark:focus:ring-offset-gray-800;
+  }
+
+  .dialog-btn-danger {
+    @apply bg-red-500 text-white shadow-sm shadow-red-500/25
+           hover:bg-red-600
+           focus:ring-red-400
+           dark:bg-red-600 dark:hover:bg-red-700
+           dark:focus:ring-red-500 dark:focus:ring-offset-gray-800;
+  }
+
+  /* Theme Toggle */
+  .theme-toggle {
+    @apply inline-flex overflow-hidden rounded-xl bg-gray-200/80
+            dark:bg-gray-700/80;
+  }
+
+  .theme-btn {
+    @apply rounded-xl px-2 py-1 text-[11px] text-gray-500
+           transition-all duration-150
+           hover:text-gray-700
+           dark:text-gray-400 dark:hover:text-gray-200;
+  }
+
+  .theme-btn i {
+    @apply text-xs text-gray-700 dark:text-white;
+  }
+
+  .active-theme {
+    @apply bg-indigo-500 text-white
+           hover:text-white
+           dark:bg-indigo-600 dark:hover:text-white;
+  }
+
+  .active-theme i {
+    @apply text-xs text-white;
   }
 }
 
 @layer utilities {
-  .btn-primary {
-    @apply transition-colors duration-200 ease-in-out;
-  }
-  .btn-primary:hover {
-    @apply bg-blue-600 dark:bg-blue-700;
-  }
-  .btn-secondary {
-    @apply rounded-lg bg-gray-500 px-3 py-2 text-white transition-colors duration-200 ease-in-out dark:bg-gray-600 md:mr-3 md:px-5 md:py-3.5;
-  }
-  .btn-secondary:hover {
-    @apply bg-gray-600 dark:bg-gray-700;
+  .glass-dark {
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(8px);
   }
 
-  .colors-grid {
-    @apply grid grid-cols-2 gap-5 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-7 2xl:grid-cols-9;
-  }
-
-  .active-theme {
-    @apply bg-blue-500 text-white dark:bg-blue-600;
-  }
-
-  .selected {
-    @apply bg-orange-400 dark:bg-orange-500;
+  .glass-light {
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
   }
 }

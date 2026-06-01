@@ -7,8 +7,8 @@ module.exports = {
         primary: '#5c6ac4',
         secondary: '#ecc94b',
         background: {
-          light: '#eceff7',
-          dark: '#282828',
+          light: '#f4f5f9',
+          dark: '#18181b',
           DEFAULT: '#fff'
         }
       }
